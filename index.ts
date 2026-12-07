@@ -8,9 +8,23 @@ interface Order {
     isUrgent: boolean;
 }
 
+function validateOrder(order: Order): string | null {
+    if (order.productName.trim() === "")
+        return "название товара не должно быть пустым";
+
+    if (!Number.isFinite(order.unitPrice) || order.unitPrice < 0)
+        return "цена должна быть неотрицательным конечным числом";
+
+    if (!Number.isInteger(order.quantity) || order.quantity <= 0)
+        return "количество должно быть целым числом больше 0";
+
+    return null;
+}
+
 function calculateOrder(order: Order) {
     const subtotal = order.unitPrice * order.quantity;
     const deliveryCost = order.deliveryMethod === "courier" ? 300 : 0;
+
     const urgencyFee = order.isUrgent ? 500 : 0;
     const total = subtotal + deliveryCost + urgencyFee;
 
@@ -18,31 +32,52 @@ function calculateOrder(order: Order) {
 }
 
 function printOrder(order: Order): void {
+    const error = validateOrder(order);
+
+    if (error !== null) {
+        console.log(`Ошибка заказа «${order.productName}»: ${error}`);
+        return;
+    }
+
     const { subtotal, deliveryCost, urgencyFee, total } = calculateOrder(order);
 
-    console.log(`Заказ: ${order.productName}`);
-    console.log(`Подытог: ${subtotal} руб.`);
-    console.log(`Доставка: ${deliveryCost} руб.`);
-    console.log(`Доплата за срочность: ${urgencyFee} руб.`);
-    console.log(`Итого: ${total} руб.`);
+    console.log(
+        `${order.productName} | подытог: ${subtotal} | доставка: ${deliveryCost}` +
+        ` | срочность: ${urgencyFee} | итого: ${total}`
+    );
 }
 
-const stickerOrder: Order = {
-    productName: "Набор стикеров",
-    unitPrice: 150,
-    quantity: 4,
-    deliveryMethod: "pickup",
-    isUrgent: false,
-};
+const orders: Order[] = [
+    {
+        productName: "Набор стикеров",
+        unitPrice: 250,
+        quantity: 4,
+        deliveryMethod: "pickup",
+        isUrgent: false,
+    },
+    {
+        productName: "Футболка",
+        unitPrice: 1200,
+        quantity: 2,
+        deliveryMethod: "courier",
+        isUrgent: true,
+    },
+    {
+        productName: "Значок",
+        unitPrice: 150,
+        quantity: 0,
+        deliveryMethod: "pickup",
+        isUrgent: false,
+    },
+    {
+        productName: "Плакат",
+        unitPrice: -100,
+        quantity: 1,
+        deliveryMethod: "courier",
+        isUrgent: false,
+    },
+];
 
-const tShirtOrder: Order = {
-    productName: "Футболка",
-    unitPrice: 900,
-    quantity: 2,
-    deliveryMethod: "courier",
-    isUrgent: true,
-};
-
-printOrder(stickerOrder);
-console.log();
-printOrder(tShirtOrder);
+for (const order of orders) {
+    printOrder(order);
+}
